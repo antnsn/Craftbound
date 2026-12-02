@@ -41,6 +41,36 @@ Every time you open the profession window, Craftbound reads the real reagents of
 
 Open a recipe once and Craftbound shops for whatever the game says, even if Forever changed it after the guide was made.
 
+## The cheapest route
+
+The Tried & Tested routes are safe, but not always cheap: the auction house on your realm decides
+that. Craftbound can work out the cheapest route from the prices it sees.
+
+1. Open your profession window once, so Craftbound knows the recipes you have.
+2. Open the auction house and click **Cheapest** at the top of the Craftbound panel (or type
+   `/craft cheapest leatherworking` there). It scans every reagent the profession's recipes use,
+   and the recipes on sale, one search at a time. That takes a minute or two.
+3. When it is done, chat says what the route costs, and what the Tried & Tested route costs at the
+   same prices. Pick **Cheapest** in `/craft` and click **Use this guide**.
+
+How it picks:
+
+- **For every skill point, the cheapest recipe per skill-up.** Orange always gives a point;
+  yellow and green give one less often, so their reagents count for more. Gray gives nothing.
+- **Recipes it may use:** every trainer recipe (its cost counts once), the ones you know, and
+  recipes to buy, from a vendor of your faction or on the auction house, when that is cheaper.
+  Reputation recipes count only once you know them. `/craft toggle buyrecipes` turns buying off.
+- **The amount counts, not only the price.** If five pieces sit at 1 silver and the next fifty at
+  20, the route is priced for all it needs, so a thin auction house doesn't fool it.
+- **Training, tools and disenchanting** stay where the Tried & Tested route has them, and no step
+  crosses a rank's cap.
+- A recipe with a reagent nobody sells is left out. If the route stops early, it says where.
+
+Click **Cheapest** again for fresh prices: the new route replaces the old one. Away from the
+auction house, `/craft cheapest` builds it from the prices you already have: Craftbound's own
+scans, and Auctionator, TradeSkillMaster or Auctioneer if you use one of them. With a recent
+scan in one of those, you don't need to scan again.
+
 ## More guides
 
 The route data is one file (`tools/data/profession-guides.json`). `tools/build_guides.py` turns it into the addon's `Guides.lua`. Adding a profession only means adding data.

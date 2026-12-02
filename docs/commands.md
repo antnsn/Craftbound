@@ -20,6 +20,8 @@ description: Every Craftbound chat command.
 | `/craft tick` | Ticks off the current step. `/craft tick 3` ticks off step 3. |
 | `/craft untick 3` | Puts step 3 back on the list. |
 | `/craft reset` | Forgets this character's progress in the active guide. |
+| `/craft cheapest [profession]` | At the auction house: scans the reagents and builds the cheapest route. Elsewhere: builds it from the prices you have. |
+| `/craft toggle buyrecipes` | Lets the cheapest route buy recipes (vendors, auction house), or not. On by default. |
 | `/craft toggle panel` | Turns the profession window panel on or off. |
 | `/craft toggle shop` | Turns the auction house panel on or off. |
 | `/craft toggle select` | Turns selecting the step's recipe on or off. |

@@ -118,7 +118,7 @@ local function record(itemID, commodity, rows, avail)
 		commodity = commodity, rows = rows, avail = avail,
 		unit = rows[1] and rows[1].unit, cost = cost, short = math.max(0, missing - got), at = GetTime(),
 	}
-	if rows[1] then ns.Prices.Remember(itemID, rows[1].unit) end
+	if rows[1] then ns.Prices.Remember(itemID, rows[1].unit, rows) else ns.Prices.Gone(itemID) end
 	ns.Refresh()
 end
 
@@ -139,6 +139,13 @@ local function nextSearch()
 		if AH.scanning then
 			AH.scanning = nil
 			setStatus("Prices scanned.")
+			local prof = AH.reagentScan
+			AH.reagentScan = nil
+			if prof then
+				local g, line = ns.Cheapest.Make(prof)
+				ns.Print(g and (line .. " Pick it in /craft.") or ("No cheapest route: " .. line .. "."))
+				setStatus(g and ("Cheapest %s route saved."):format(prof) or "Prices scanned.")
+			end
 		end
 		return
 	end
@@ -177,6 +184,25 @@ function AH.Search(entry, front)
 	local job = { itemID = id, name = entry.name }
 	if front then table.insert(queue, 1, job) else queue[#queue + 1] = job end
 	nextSearch()
+end
+
+-- Scan every reagent the profession's trainer recipes (and learned ones) use, then build its
+-- cheapest route (Cheapest.lua). Vendor goods are skipped: their price is known.
+function AH.ScanReagents(profession)
+	if not profession then return ns.Print("Pick a guide first (/craft guide), or: /craft cheapest leatherworking.") end
+	if not isOpen then return ns.Print("Open the auction house to scan reagents.") end
+	local n = 0
+	for _, m in ipairs(ns.Cheapest.Reagents(profession)) do
+		local vendor = VENDOR_ITEMS[m.id] or ns.db.vendorPrices[m.id] or (ns.VendorPrices and ns.VendorPrices[m.id])
+		if not vendor then
+			AH.prices[m.id] = nil
+			AH.Search(m)
+			n = n + 1
+		end
+	end
+	AH.scanning, AH.reagentScan = true, profession
+	setStatus(("Scanning %d %s reagents..."):format(n, profession))
+	if n == 0 then nextSearch() end
 end
 
 function AH.ScanAll()
@@ -434,6 +460,15 @@ local function build()
 		AH.ScanAll()
 	end)
 	f.rescan:SetPoint("RIGHT", f.cancel, "LEFT", -4, 0)
+	f.cheapest = UI.Button(f, "Cheapest", 80, 20, function()
+		local g = ns.ActiveGuide()
+		AH.ScanReagents(ns.open and ns.open.profession or (g and g.profession))
+	end)
+	f.cheapest:SetPoint("TOPRIGHT", -10, -8)
+	UI.Tooltip(f.cheapest, function(tip)
+		tip:AddLine("Cheapest route")
+		tip:AddLine("Scans every reagent your profession's trainer recipes use, then builds the cheapest route from these prices as a guide of its own: \"Cheapest\" in /craft.", 1, 1, 1, true)
+	end)
 	f.total = UI.Text(f, "small", { 1, 1, 1 })
 	f.total:SetPoint("BOTTOMLEFT", 10, 44)
 	f.total:SetWidth(130)
@@ -536,6 +571,7 @@ ns.On("AUCTION_HOUSE_CLOSED", function()
 	-- a purchase already sent still reports back: keep it so it is counted
 	if buying and not buying.submitted then buying = nil end
 	AH.scanning = nil
+	AH.reagentScan = nil -- a reagent scan cut short builds no route
 end)
 
 -- Merchants -----------------------------------------------------------------------------------
