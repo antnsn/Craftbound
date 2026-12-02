@@ -18,6 +18,7 @@ Beside the profession window it shows the next step and crafts it with one butto
 
 ## Guides
 - **Eight professions, 1-300**: Enchanting, Alchemy, Blacksmithing, Engineering, Leatherworking, Tailoring, Cooking and First Aid. The routes are Wowhead's "Tried & Tested in Forever", with Forever's own recipes, vendors, stations and reputation.
+- **The cheapest route from your auction house**: one click scans the reagents and builds the cheapest way up at today's prices, recipes to buy included, next to the Tried & Tested route.
 - **Follows your real skill**: a step ends when your skill reaches its end, however many crafts that took.
 - **Tools, stations and parts**: runed rods, hammers and spanners stay on the route until the last step that needs them; the step says where to craft (anvil, loom, oven); grinding stones, bolts, cured hides and blasting powder are made along the way, and **Craft** makes them first.
 - **Real reagents**: once you open a recipe, Craftbound uses the game's reagents, even if Forever changed them.

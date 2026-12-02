@@ -4,6 +4,8 @@
 --   vendor      buy prices from the imported catalogs (ns.VendorPrices) and from merchants seen
 --   scan        Craftbound's own auction house scans (CraftboundDB.prices), with their age
 --   Auctionator its price database, when that addon is installed
+--   TSM          TradeSkillMaster's auction data (dbminbuyout, else dbmarket), when installed
+--   Auctioneer   its market value (AucAdvanced), when installed
 local _, ns = ...
 
 local Prices = {}
@@ -12,8 +14,16 @@ ns.Prices = Prices
 local DAY = 86400
 
 -- A scan found this unit price (copper) for an item.
-function Prices.Remember(itemID, unit)
-	if itemID and unit and unit > 0 then ns.db.prices[itemID] = { unit = unit, at = time() } end
+-- rows: the offers found ({ unit, quantity }, cheapest first); the cheapest 40 are kept as
+-- { unit, qty } so the cheapest route (Cheapest.lua) can price a whole amount.
+function Prices.Remember(itemID, unit, rows)
+	if not (itemID and unit and unit > 0) then return end
+	local keep
+	if type(rows) == "table" then
+		keep = {}
+		for i = 1, math.min(#rows, 40) do keep[i] = { rows[i].unit, rows[i].quantity or 1 } end
+	end
+	ns.db.prices[itemID] = { unit = unit, at = time(), rows = keep }
 end
 
 local function auctionator(itemID)
@@ -30,7 +40,30 @@ local function auctionator(itemID)
 	return price, days
 end
 
--- Unit price of a material ({ id, name }): copper, source ("vendor", "scan", "auctionator"),
+local function positive(ok, v) return ok and type(v) == "number" and v > 0 and v or nil end
+
+-- TradeSkillMaster: its AuctionDB from its own scans; no age is given
+local function tsm(itemID)
+	local api = rawget(_G, "TSM_API")
+	if not (api and api.GetCustomPriceValue) then return nil end
+	local s = "i:" .. itemID
+	return positive(pcall(api.GetCustomPriceValue, "dbminbuyout", s)) or positive(pcall(api.GetCustomPriceValue, "dbmarket", s))
+end
+
+-- Auctioneer: its market value from its scans
+local function auctioneer(itemID)
+	local aa = rawget(_G, "AucAdvanced")
+	local api = aa and aa.API
+	if not (api and api.GetMarketValue) then return nil end
+	return positive(pcall(api.GetMarketValue, "item:" .. itemID))
+end
+
+-- A scan found nobody selling it: no price from our scans until a scan finds one again.
+function Prices.Gone(itemID)
+	if itemID then ns.db.prices[itemID] = { at = time(), none = true } end
+end
+
+-- Unit price of a material ({ id, name }): copper, source ("vendor", "scan", "auctionator", "tsm", "auctioneer"),
 -- age in seconds (nil when unknown or for vendors). nil when nothing knows a price.
 function Prices.Unit(mat)
 	local id = ns.ItemID(mat)
@@ -45,6 +78,10 @@ function Prices.Unit(mat)
 	end
 	if a then return a, "auctionator", aDays and aDays * DAY end
 	if scan then return scan.unit, "scan", time() - scan.at end
+	local t = tsm(id)
+	if t then return t, "tsm" end
+	local au = auctioneer(id)
+	if au then return au, "auctioneer" end
 	return nil
 end
 
@@ -88,6 +125,8 @@ function Prices.Describe(c)
 	local s = c.sources
 	if s.scan then bits[#bits + 1] = "your scans" end
 	if s.auctionator then bits[#bits + 1] = "Auctionator" end
+	if s.tsm then bits[#bits + 1] = "TSM" end
+	if s.auctioneer then bits[#bits + 1] = "Auctioneer" end
 	if s.vendor then bits[#bits + 1] = "vendors" end
 	local line = #bits > 0 and ("Prices from " .. table.concat(bits, ", ")) or "No prices yet"
 	if c.oldest and c.oldest > 6 * 3600 then line = line .. (", up to %s old"):format(Prices.Age(c.oldest)) end

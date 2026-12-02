@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **The cheapest route**: click **Cheapest** in the auction house panel (or `/craft cheapest`) and
+  Craftbound scans the reagents of every recipe you can use, then builds the cheapest route from
+  those prices as a guide of its own, next to Tried & Tested: the cheapest recipe per skill-up at
+  each point, priced for the whole amount (a thin auction house counts), with training, tools and
+  disenchanting kept. It may buy recipes from vendors of your faction or on the auction house when
+  that is cheaper (`/craft toggle buyrecipes` turns that off). All eight professions.
+- **Prices from TradeSkillMaster and Auctioneer** too, next to Auctionator: with a recent scan in
+  one of them, `/craft cheapest` builds the route without scanning again.
+
 ## 0.3.1-alpha (2026-11-26)
 
 - **Overwrite** is a small checkbox on the guide's line now, not a full-width button: the

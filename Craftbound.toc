@@ -12,6 +12,7 @@
 ## OptionalDeps: Auctionator, TomTom
 
 Guides.lua
+Recipes.lua
 NpcData.lua
 Core.lua
 Planner.lua
@@ -19,6 +20,7 @@ Items.lua
 Prices.lua
 Share.lua
 Custom.lua
+Cheapest.lua
 UI.lua
 Swaps.lua
 Enchants.lua

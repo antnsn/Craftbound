@@ -30,6 +30,8 @@ local DEFAULTS = {
 	prices = {},             -- [itemID] = { unit = copper, at = time() } from Craftbound's AH scans
 	vendorPrices = {},       -- [itemID] = copper, buy prices seen at merchants
 	custom = {},             -- custom guides (Custom.lua), a list of guide tables
+	cheapest = {},
+	cheapestBuy = true,      -- the cheapest route may buy recipes (vendor or auction house)          -- [profession] = the key of its Cheapest guide (Cheapest.lua)
 	customNext = 1,          -- the next custom guide number
 }
 
@@ -288,7 +290,8 @@ local HELP = {
 	"/craft list  the shopping list in chat",
 	"/craft tick  tick off the current step by hand (/craft untick N to undo step N)",
 	"/craft reset  forget this character's progress in the active guide",
-	"/craft toggle panel|shop|select|tracker|minimap|cap|trainer  turn a part on or off",
+	"/craft cheapest [profession]  build the cheapest route from your prices (scan reagents at the auction house first)",
+	"/craft toggle panel|shop|select|tracker|minimap|cap|trainer|buyrecipes  turn a part on or off",
 }
 
 local TOGGLES = {
@@ -298,6 +301,7 @@ local TOGGLES = {
 	tracker = { "tracker", "the tracker" },
 	minimap = { "minimap", "the minimap button" },
 	cap = { "capGuard", "asking before Blizzard's Create buttons craft at a rank's cap" },
+	buyrecipes = { "cheapestBuy", "buying recipes (vendors, auction house) in the cheapest route" },
 	trainer = { "trainerPanel", "the route's recipes beside the profession trainer" },
 }
 
@@ -349,6 +353,15 @@ local function slash(msg)
 		else
 			ns.ShowGuidePicker()
 		end
+	elseif cmd == "cheapest" then
+		-- at the auction house: scan the reagents first; elsewhere: from the prices already known
+		local g = rest ~= "" and findGuide(rest) or ns.ActiveGuide()
+		local prof = g and g.profession or (ns.open and ns.open.profession)
+		if not prof then return ns.Print("Which profession? /craft cheapest leatherworking") end
+		if ns.AH and AuctionHouseFrame and AuctionHouseFrame:IsShown() then return ns.AH.ScanReagents(prof) end
+		local made, line = ns.Cheapest.Make(prof)
+		ns.Print(made and (line .. " Pick it in /craft. For fresh prices: open the auction house and click Cheapest.")
+			or ("No cheapest route: " .. line .. "."))
 	elseif cmd == "list" or cmd == "shop" then
 		local guide = ns.ActiveGuide()
 		if not guide then return ns.Print("Pick a guide first: /craft guide.") end
