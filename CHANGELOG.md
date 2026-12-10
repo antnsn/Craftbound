@@ -10,6 +10,9 @@
   that is cheaper (`/craft toggle buyrecipes` turns that off). All eight professions.
 - **Prices from TradeSkillMaster and Auctioneer** too, next to Auctionator: with a recent scan in
   one of them, `/craft cheapest` builds the route without scanning again.
+- **The crafting cost cuts of 9 December 2026**: 195 recipes in Blacksmithing, Enchanting,
+  Engineering, Leatherworking and Tailoring need fewer reagents, and the cheapest route and the
+  shopping lists count the new amounts.
 
 ## 0.3.1-alpha (2026-11-26)
 
